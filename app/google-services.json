@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "859858545462",
+    "project_id": "uni-find-3a5e6",
+    "storage_bucket": "uni-find-3a5e6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:859858545462:android:48c844d8ec2499a2f02197",
+        "android_client_info": {
+          "package_name": "com.example.uni_find"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwJUI7IdFw8QKgq0aNAbCuXZFR_pH82eE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
