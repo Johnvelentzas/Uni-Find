@@ -16,16 +16,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -49,13 +57,11 @@ enum class AppState {
     START_UP, LOG_IN, ONBOARD_USERNAME, ONBOARD_PASSWORD, ONBOARD_INFO, ONBOARD_PREFERENCES, ONBOARD_FRIENDS, ONBOARD_GROUPS, MAIN_APP
 }
 
-// Map your R.drawable resources directly to the destinations
-enum class AppDestinations(val label: String, val iconResId: Int, val hasBadge: Boolean = false) {
-    HOME("Home", R.drawable.ic_home),
-    SEARCH("Search", R.drawable.ic_search),
-    MESSAGES("Messages", R.drawable.ic_messages, hasBadge = true),
-    CALENDAR("Calendar", R.drawable.ic_calendar, hasBadge = true),
-    PROFILE("Profile", R.drawable.ic_profile)
+enum class AppDestinations(val label: String, val icon: ImageVector, val hasBadge: Boolean = false) {
+    HOME("Home", Icons.Default.Home),
+    SEARCH("Search", Icons.Default.Search),
+    MESSAGES("Messages", Icons.AutoMirrored.Filled.Send),
+    PROFILE("Profile", Icons.Default.Person)
 }
 
 class MainActivity : ComponentActivity() {
@@ -87,18 +93,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// --- CORE UTILITY: R.DRAWABLE ICON COMPONENT ---
 @Composable
 fun DestinationIcon(destination: AppDestinations, tintColor: Color) {
     Icon(
-        painter = painterResource(id = destination.iconResId),
+        imageVector = destination.icon,
         contentDescription = destination.label,
         tint = tintColor,
         modifier = Modifier.size(24.dp)
     )
 }
 
-// --- ZERO-DEPENDENCY FLEXIBLE FLOW LAYOUT FOR ONBOARDING TAGS ---
 @Composable
 fun CustomFlowRow(
     modifier: Modifier = Modifier,
@@ -145,7 +149,7 @@ fun CustomFlowRow(
     }
 }
 
-// --- 1. STARTUP SCREEN ---
+// --- ONBOARDING SCREENS ---
 @Composable
 fun StartUpScreen(onSignUp: () -> Unit, onLogIn: () -> Unit) {
     Column(
@@ -174,10 +178,8 @@ fun StartUpScreen(onSignUp: () -> Unit, onLogIn: () -> Unit) {
     }
 }
 
-// --- 2. AUTHENTICATION & ONBOARDING SUB-SCREENS ---
 @Composable
 fun LogInScreen(onCompleted: () -> Unit) {
-    // Add mutable state for username and password
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -188,7 +190,7 @@ fun LogInScreen(onCompleted: () -> Unit) {
         Text("Username", color = Color.Gray, modifier = Modifier.padding(bottom = 6.dp))
         OutlinedTextField(
             value = username,
-            onValueChange = { username = it }, // Update state when user types
+            onValueChange = { username = it },
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent)
         )
@@ -196,7 +198,7 @@ fun LogInScreen(onCompleted: () -> Unit) {
         Text("Password", color = Color.Gray, modifier = Modifier.padding(bottom = 6.dp))
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it }, // Update state when user types
+            onValueChange = { password = it },
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent)
         )
@@ -216,7 +218,6 @@ fun LogInScreen(onCompleted: () -> Unit) {
 
 @Composable
 fun UsernameScreen(onNext: () -> Unit) {
-    // Add mutable state for the username text field
     var usernameInput by remember { mutableStateOf(UserSession.username) }
 
     Column(modifier = Modifier
@@ -229,7 +230,7 @@ fun UsernameScreen(onNext: () -> Unit) {
             value = usernameInput,
             onValueChange = {
                 usernameInput = it
-                UserSession.username = it }, // Update state when user types
+                UserSession.username = it },
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent)
         )
@@ -242,7 +243,6 @@ fun UsernameScreen(onNext: () -> Unit) {
 
 @Composable
 fun PasswordScreen(onNext: () -> Unit) {
-    // Add mutable state for the password text field
     var passwordInput by remember { mutableStateOf(UserSession.password) }
 
     Column(modifier = Modifier
@@ -253,7 +253,7 @@ fun PasswordScreen(onNext: () -> Unit) {
         OutlinedTextField(
             value = passwordInput,
             onValueChange = { passwordInput = it
-                UserSession.password = it }, // Update state when user types
+                UserSession.password = it },
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent)
         )
@@ -263,9 +263,9 @@ fun PasswordScreen(onNext: () -> Unit) {
         }
     }
 }
+
 @Composable
 fun InfoScreen(onNext: () -> Unit) {
-    // Add independent state tracking for each text field
     var birthday by remember { mutableStateOf(UserSession.birthday) }
     var university by remember { mutableStateOf(UserSession.university) }
     var course by remember { mutableStateOf(UserSession.course) }
@@ -279,7 +279,7 @@ fun InfoScreen(onNext: () -> Unit) {
         OutlinedTextField(
             value = birthday,
             onValueChange = { birthday = it
-                UserSession.birthday = it}, // Let the user type
+                UserSession.birthday = it},
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("DD/MM/YYYY") }
         )
@@ -289,7 +289,7 @@ fun InfoScreen(onNext: () -> Unit) {
         OutlinedTextField(
             value = university,
             onValueChange = { university = it
-                UserSession.university = it}, // Let the user edit
+                UserSession.university = it},
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -298,7 +298,7 @@ fun InfoScreen(onNext: () -> Unit) {
         OutlinedTextField(
             value = course,
             onValueChange = { course = it
-                UserSession.course = it}, // Let the user edit
+                UserSession.course = it},
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -307,7 +307,7 @@ fun InfoScreen(onNext: () -> Unit) {
         OutlinedTextField(
             value = year,
             onValueChange = { year = it
-                UserSession.year = it}, // Let the user edit
+                UserSession.year = it},
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -329,8 +329,6 @@ fun PreferencesScreen(onNext: () -> Unit) {
         "Football", "Basketball", "Food", "Coffee",
         "Running", "Robotics", "Marketing"
     )
-
-    // Create a dynamic state list to keep track of whichever tags are selected
     val selectedTags = UserSession.Interests
 
     Column(
@@ -341,54 +339,27 @@ fun PreferencesScreen(onNext: () -> Unit) {
             .padding(bottom = 24.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center
-
     ) {
-        Text(
-            text = "Select your interests:",
-            fontWeight = FontWeight.Bold,
-            color = BrandDarkBlue,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+        Text(text = "Select your interests:", fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.padding(bottom = 16.dp))
 
-        CustomFlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalSpacing = 8.dp,
-            verticalSpacing = 8.dp
-        ) {
+        CustomFlowRow(modifier = Modifier.fillMaxWidth(), horizontalSpacing = 8.dp, verticalSpacing = 8.dp) {
             tags.forEach { tag ->
-                // Check if this specific tag is currently inside our selected list
                 val isSelected = selectedTags.contains(tag)
-
                 Surface(
                     color = if (isSelected) BrandGreenAccent else CardSurfaceColor,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .border(1.dp, Color.LightGray, RoundedCornerShape(16.dp))
                         .clickable {
-                            // If it's already selected, remove it. Otherwise, add it!
-                            if (isSelected) {
-                                selectedTags.remove(tag)
-                            } else {
-                                selectedTags.add(tag)
-                            }
+                            if (isSelected) selectedTags.remove(tag) else selectedTags.add(tag)
                         }
                 ) {
-                    Text(
-                        text = tag,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        fontSize = 14.sp,
-                        color = BrandDarkBlue
-                    )
+                    Text(text = tag, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 14.sp, color = BrandDarkBlue)
                 }
             }
         }
-
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = onNext,
-            colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
-            modifier = Modifier.align(Alignment.End)
-        ) {
+        Button(onClick = onNext, colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent), modifier = Modifier.align(Alignment.End)) {
             Text("Next", color = Color.White)
         }
     }
@@ -396,10 +367,7 @@ fun PreferencesScreen(onNext: () -> Unit) {
 
 @Composable
 fun FriendsScreen(onNext: () -> Unit) {
-    // Mock data for the UI
     val allFriends = listOf("John Smith", "Maria Pappa", "Kostas Vele", "Takis Papad", "Eleni K.")
-
-    // Reference the singleton list
     val friends = UserSession.Friends
 
     Column(modifier = Modifier
@@ -414,7 +382,6 @@ fun FriendsScreen(onNext: () -> Unit) {
             .padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(allFriends) { friendName ->
                 val isSelected = friends.contains(friendName)
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -424,15 +391,12 @@ fun FriendsScreen(onNext: () -> Unit) {
                         )
                         .padding(14.dp)
                         .clickable {
-                            // Toggle selection
-                            if (isSelected) friends.remove(friendName)
-                            else friends.add(friendName)
+                            if (isSelected) friends.remove(friendName) else friends.add(friendName)
                         },
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(friendName, color = BrandDarkBlue)
-                    // Visual indicator (Circle)
                     Box(modifier = Modifier
                         .size(18.dp)
                         .background(
@@ -442,23 +406,10 @@ fun FriendsScreen(onNext: () -> Unit) {
                 }
             }
         }
-
-        // Search field (Optional: make this functional later by filtering the allFriends list)
         var searchQuery by remember { mutableStateOf("") }
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search friends...") },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp)
-        )
-
+        OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, placeholder = { Text("Search friends...") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
         Spacer(modifier = Modifier.height(12.dp))
-        Button(
-            onClick = onNext,
-            colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
-            modifier = Modifier.align(Alignment.End)
-        ) {
+        Button(onClick = onNext, colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent), modifier = Modifier.align(Alignment.End)) {
             Text("Next", color = Color.White)
         }
     }
@@ -468,34 +419,34 @@ fun FriendsScreen(onNext: () -> Unit) {
 fun GroupsScreen(onFinish: () -> Unit) {
     val allGroups = remember {
         mutableStateListOf(
-            Group("1", "AUEB Foodies",emptyList(), "Do you love food? Join us!"),
-            Group("2", "Olympiacos FC",emptyList(), "Only for true fans."),
-            Group("3", "AUA Music Club",emptyList(), "Play, jam, and perform.")
+            Group("1", "AUEB Foodies", emptyList(), "Do you love food? Join us!"),
+            Group("2", "Olympiacos FC", emptyList(), "Only for true fans."),
+            Group("3", "AUA Music Club", emptyList(), "Play, jam, and perform.")
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(AppBackgroundColor).padding(24.dp, bottom = 30.dp).verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .background(AppBackgroundColor)
+        .padding(24.dp, bottom = 30.dp)) {
         Spacer(modifier = Modifier.height(40.dp))
         Text("Suggested Groups", fontWeight = FontWeight.Bold, color = BrandDarkBlue, fontSize = 20.sp)
 
-        LazyColumn(modifier = Modifier.weight(1f).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(modifier = Modifier
+            .weight(1f)
+            .padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(allGroups) { group ->
                 OnboardGroupCard(
                     group = group,
-                    onIgnore = {allGroups.remove(group)},
-                    onJoin = { UserSession.Groups.add(group) })
+                    onIgnore = { allGroups.remove(group) },
+                    onJoin = { if (!UserSession.Groups.contains(group)) UserSession.Groups.add(group) }
+                )
             }
         }
-
         OutlinedTextField(value = "", onValueChange = {}, placeholder = { Text("Search groups...") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp))
         Spacer(modifier = Modifier.height(12.dp))
-
         Button(
-            onClick = {
-                // Optional: Print to log for debugging
-                println("User joined groups: ${UserSession.Groups}")
-                onFinish()
-            },
+            onClick = { onFinish() },
             colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
             modifier = Modifier.align(Alignment.End)
         ) {
@@ -506,64 +457,65 @@ fun GroupsScreen(onFinish: () -> Unit) {
 
 @Composable
 fun OnboardGroupCard(group: Group, onIgnore: () -> Unit, onJoin: () -> Unit) {
-    val joinedGroups = UserSession.Groups
-    val isJoined = joinedGroups.contains(group)
-
+    val isJoined = UserSession.Groups.contains(group)
     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(group.name, fontWeight = FontWeight.Bold, color = BrandDarkBlue)
             Text(group.description, color = Color.Gray, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
-
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Text("Ignore", modifier = Modifier
                     .weight(1f)
                     .clickable { onIgnore() }
-                    .padding(8.dp),
-                    textAlign = TextAlign.Center,
-                    color = Color.DarkGray)
-
+                    .padding(8.dp), textAlign = TextAlign.Center, color = Color.DarkGray)
                 Surface(
                     color = if (isJoined) Color.Gray else BrandGreenAccent,
                     shape = RoundedCornerShape(4.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { onJoin() } // This triggers the parent's logic
+                        .clickable { onJoin() }
                 ) {
-                    Text(
-                        text = if (isJoined) "Joined" else "Join",
-                        modifier = Modifier.padding(8.dp),
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandDarkBlue
-                    )
+                    Text(text = if (isJoined) "Joined" else "Join", modifier = Modifier.padding(8.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = BrandDarkBlue)
                 }
             }
         }
     }
 }
 
-// --- 3. MAIN DASHBOARD VIEW CONTEXT ---
+// --- MAIN DASHBOARD VIEW & ACTUAL POPUP DIALOGS ---
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UniFindDashboard() {
     var currentScreen by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    var showCreateMenu by remember { mutableStateOf(false) }
+
+    var showGroupDialog by remember { mutableStateOf(false) }
+    var showEventDialog by remember { mutableStateOf(false) }
+    var showChatDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = AppBackgroundColor,
         bottomBar = {
             NavigationBar(containerColor = CardSurfaceColor) {
-                AppDestinations.entries.forEach { target ->
+                val entries = AppDestinations.values()
+                entries.forEachIndexed { index, target ->
                     val isSelected = currentScreen == target
+
                     NavigationBarItem(
                         selected = isSelected,
-                        onClick = { currentScreen = target },
+                        onClick = {
+                            currentScreen = target
+                            showCreateMenu = false
+                        },
                         label = { Text(target.label, fontSize = 11.sp) },
                         icon = {
                             BadgedBox(badge = {
                                 if (target.hasBadge) {
-                                    Badge(containerColor = BrandYellowAccent) {
-                                        Text("1", color = BrandDarkBlue, fontWeight = FontWeight.Bold)
+                                    val unreadCount = UserSession.Messages.count { it.isUnread }
+                                    if (unreadCount > 0) {
+                                        Badge(containerColor = BrandYellowAccent) {
+                                            Text(unreadCount.toString(), color = BrandDarkBlue, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                        }
                                     }
                                 }
                             }) {
@@ -571,6 +523,22 @@ fun UniFindDashboard() {
                             }
                         }
                     )
+
+                    if (index == 1) {
+                        NavigationBarItem(
+                            selected = showCreateMenu,
+                            onClick = { showCreateMenu = !showCreateMenu },
+                            label = { Text("Create", fontSize = 11.sp) },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Quick Create Action",
+                                    tint = if (showCreateMenu) BrandOrange else BrandDarkBlue,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -582,156 +550,455 @@ fun UniFindDashboard() {
                 AppDestinations.HOME -> HomeScreen()
                 AppDestinations.SEARCH -> SearchScreen()
                 AppDestinations.MESSAGES -> TextScreen()
-                AppDestinations.CALENDAR -> CalendarScreen()
                 AppDestinations.PROFILE -> ProfileScreen()
+            }
+
+            if (showCreateMenu) {
+                Card(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 16.dp)
+                        .width(200.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardSurfaceColor),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(text = "Create New", fontWeight = FontWeight.Bold, color = BrandDarkBlue, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+
+                        // Custom Safe Divider
+                        Box(modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Color.LightGray.copy(alpha = 0.4f)))
+
+                        CreateMenuItem(label = "Group") {
+                            showCreateMenu = false
+                            showGroupDialog = true
+                        }
+                        CreateMenuItem(label = "Event") {
+                            showCreateMenu = false
+                            showEventDialog = true
+                        }
+                        CreateMenuItem(label = "Text Message") {
+                            showCreateMenu = false
+                            showChatDialog = true
+                        }
+                    }
+                }
+            }
+
+            // --- 1. ΔΙΑΛΟΓΟΣ ΔΗΜΙΟΥΡΓΙΑΣ ΟΜΑΔΑΣ (GROUP) ---
+            if (showGroupDialog) {
+                var groupName by remember { mutableStateOf("") }
+                var groupDesc by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { showGroupDialog = false },
+                    title = { Text("Create New Group", color = BrandDarkBlue, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = groupName, onValueChange = { groupName = it }, label = { Text("Group Name") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = groupDesc, onValueChange = { groupDesc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
+                            onClick = {
+                                if (groupName.isNotBlank()) {
+                                    val newId = (UserSession.Groups.size + 1).toString()
+                                    UserSession.Groups.add(Group(newId, groupName, emptyList(), groupDesc))
+                                }
+                                showGroupDialog = false
+                            }
+                        ) { Text("Create", color = Color.White) }
+                    },
+                    dismissButton = { TextButton(onClick = { showGroupDialog = false }) { Text("Cancel", color = Color.Gray) } }
+                )
+            }
+
+            // --- 2. ΔΙΑΛΟΓΟΣ ΔΗΜΙΟΥΡΓΙΑΣ ΕΚΔΗΛΩΣΗΣ (EVENT) ---
+            if (showEventDialog) {
+                var eventTitle by remember { mutableStateOf("") }
+                var eventDesc by remember { mutableStateOf("") }
+                var associatedGroup by remember { mutableStateOf("All") }
+
+                AlertDialog(
+                    onDismissRequest = { showEventDialog = false },
+                    title = { Text("Create New Event", color = BrandDarkBlue, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = eventTitle, onValueChange = { eventTitle = it }, label = { Text("Event Title") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = eventDesc, onValueChange = { eventDesc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+
+                            Text("Select Group Source:", fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
+                            val availableGroups = listOf("All", "AUEB Foodies", "Robotics Club") + UserSession.Groups.map { it.name }
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                items(availableGroups) { grp ->
+                                    val isSelected = grp == associatedGroup
+                                    Surface(
+                                        color = if (isSelected) BrandOrange else Color.LightGray.copy(alpha = 0.3f),
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.clickable { associatedGroup = grp }
+                                    ) {
+                                        Text(grp, modifier = Modifier.padding(6.dp), fontSize = 12.sp, color = BrandDarkBlue)
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
+                            onClick = {
+                                if (eventTitle.isNotBlank()) {
+                                    val newId = (UserSession.Events.size + 1).toString()
+                                    UserSession.Events.add(Event(newId, eventTitle, eventDesc, associatedGroup, Date(), LocalTime.now()))
+                                    currentScreen = AppDestinations.HOME
+                                }
+                                showEventDialog = false
+                            }
+                        ) { Text("Post Event", color = Color.White) }
+                    },
+                    dismissButton = { TextButton(onClick = { showEventDialog = false }) { Text("Cancel", color = Color.Gray) } }
+                )
+            }
+
+            // --- 3. ΔΙΑΛΟΓΟΣ ΔΗΜΙΟΥΡΓΙΑΣ CHAT THREAD (TEXT MESSAGE) ---
+            if (showChatDialog) {
+                AlertDialog(
+                    onDismissRequest = { showChatDialog = false },
+                    title = { Text("Start Chat Thread", color = BrandDarkBlue, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Select a student or group to message:", color = Color.Gray, fontSize = 13.sp)
+
+                            val targets = remember {
+                                val baseList = mutableListOf("John Smith", "Maria Pappa", "Kostas Vele", "AUEB Foodies", "Robotics Club")
+                                UserSession.Friends.forEach { if (!baseList.contains(it)) baseList.add(it) }
+                                UserSession.Groups.forEach { if (!baseList.contains(it.name)) baseList.add(it.name) }
+                                baseList
+                            }
+
+                            Box(modifier = Modifier.heightIn(max = 200.dp)) {
+                                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(targets) { target ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    Color.LightGray.copy(alpha = 0.2f),
+                                                    RoundedCornerShape(8.dp)
+                                                )
+                                                .clickable {
+                                                    if (UserSession.Messages.none { grp -> grp.sender == target }) {
+                                                        val newId =
+                                                            (UserSession.Messages.size + 1).toString()
+                                                        UserSession.Messages.add(
+                                                            Message(
+                                                                newId,
+                                                                target,
+                                                                "Thread started just now...",
+                                                                false
+                                                            )
+                                                        )
+                                                    }
+                                                    currentScreen = AppDestinations.MESSAGES
+                                                    showChatDialog = false
+                                                }
+                                                .padding(12.dp)
+                                        ) {
+                                            Text(target, color = BrandDarkBlue, fontWeight = FontWeight.Medium)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = { TextButton(onClick = { showChatDialog = false }) { Text("Close", color = Color.Gray) } }
+                )
             }
         }
     }
 }
 
-// --- 4. PRIMARY FEATURE SCREENS ---
+@Composable
+fun CreateMenuItem(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, color = BrandDarkBlue, fontSize = 14.sp)
+    }
+}
+
+// --- FEATURE SCREENS ---
 @Composable
 fun HomeScreen() {
-    // Note: Use java.util.Date() and java.time.LocalTime.now() for dummy data
-    val allEvents = remember {
-        listOf(
-            Event("1", "Burger Tasting", "Join us for local burgers", "AUEB Foodies",
-                Date(), LocalTime.of(19, 0)),
-            Event("2", "Intercultural Dinner", "A night of diverse cuisines", "AUEB Foodies",
-                Date(), LocalTime.of(20, 0)),
-            Event("3", "Robotics Meetup", "Building cool bots", "Robotics Club",
-                Date(), LocalTime.of(17, 30))
+    if (UserSession.Events.isEmpty()) {
+        UserSession.Events.addAll(
+            listOf(
+                Event("1", "Burger Tasting", "Join us for local burgers", "AUEB Foodies", Date(), LocalTime.of(19, 0)),
+                Event("2", "Intercultural Dinner", "A night of diverse cuisines", "AUEB Foodies", Date(), LocalTime.of(20, 0)),
+                Event("3", "Robotics Meetup", "Building cool bots", "Robotics Club", Date(), LocalTime.of(17, 30))
+            )
         )
     }
 
     var selectedFilter by remember { mutableStateOf("All") }
+    val filteredEvents = if (selectedFilter == "All") UserSession.Events else UserSession.Events.filter { it.groupId == selectedFilter }
 
-    // Filter logic based on groupId
-    val filteredEvents = if (selectedFilter == "All") allEvents else allEvents.filter { it.groupId == selectedFilter }
-
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
-            Text("${filteredEvents.size} Upcoming Events", modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue, fontWeight = FontWeight.Medium)
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+        Card(modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
+            Text("${filteredEvents.size} Upcoming Events", modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue, fontWeight = FontWeight.Medium)
         }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
             items(filteredEvents) { event ->
+                // Έλεγχος αν ο χρήστης ΔΕΝ είναι μέλος στο group του event
+                val isGroupJoined = UserSession.Groups.any { it.name == event.groupId }
+                val isEventJoined = UserSession.Events.contains(event)
+
                 PrimaryEventCard(
                     event = event,
-                    isJoined = UserSession.Events.contains(event),
-                    onJoin = {
-                        if (!UserSession.Events.contains(event)) UserSession.Events.add(event)
+                    isJoined = isEventJoined,
+                    isRecommended = !isGroupJoined, // Recommended αν δεν είναι μέλος της ομάδας
+                    onJoinClick = {
+                        if (!UserSession.Events.contains(event)) UserSession.Events.add(event) else UserSession.Events.remove(event)
                     }
                 )
             }
         }
 
         HorizontalFilterRow(
-            items = listOf("All", "AUEB Foodies", "Robotics Club"),
             selectedFilter = selectedFilter,
-            onFilterSelected = { selectedFilter = it }
+            onFilterSelected = { selectedFilter = it },
+            extraOptions = listOf("Recommended")
         )
     }
 }
 @Composable
 fun SearchScreen() {
-    // Mock searchable content (you can merge Events, Groups, etc.)
     val allResults = listOf("AUEB Foodies", "Robotics Club", "Burger Tasting", "Olympiacos FC")
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("AUEB") }
-    // Filter logic
     val filtered = allResults.filter { it.contains(searchQuery, ignoreCase = true) }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
-            Text("${filtered.size} Results", modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue)
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+        Card(modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
+            Text("${filtered.size} Results", modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue)
         }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-            items(filtered) { result ->
-                // Reuse your existing components here
-                Text(result, modifier = Modifier.padding(16.dp))
-            }
+            items(filtered) { result -> Text(result, modifier = Modifier.padding(16.dp)) }
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {
+            // Just pass the custom "Unread Messages" flag as an extra option
             HorizontalFilterRow(
-                items = listOf("AUEB", "Events", "Groups"),
                 selectedFilter = selectedFilter,
-                onFilterSelected = {selectedFilter = it}
+                onFilterSelected = { filter -> selectedFilter = filter },
+                extraOptions = listOf("Unread Messages")
             )
             Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Search...") },
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth()
-            )
+            OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, placeholder = { Text("Search...") }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth())
         }
     }
 }
-
-data class Message(val id: String, val sender: String, val preview: String, var isUnread: Boolean)
 
 @Composable
 fun TextScreen() {
-    val messages = remember { mutableStateListOf(
-        Message("1", "AUEB Foodies", "New event added!", true),
-        Message("2", "John Smith", "Hey, are you going?", false)
-    )}
-    var selectedFilter by remember { mutableStateOf("AUEB") }
-
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
-            Text("${messages.count { it.isUnread }} New Messages", modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue, fontWeight = FontWeight.Bold)
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-            items(messages) { msg ->
-                InboxItem(title = msg.sender, subtitle = msg.preview, alert = msg.isUnread)
-            }
-        }
-        HorizontalFilterRow(
-            items = listOf("AUEB Foodies", "Unread Messages", "New Group +"),
-            selectedFilter = selectedFilter,
-            onFilterSelected = {selectedFilter = it}
+    if (UserSession.Messages.isEmpty()) {
+        UserSession.Messages.addAll(
+            listOf(
+                Message("1", "AUEB Foodies", "New event added!", true),
+                Message("2", "John Smith", "Hey, are you going?", false)
+            )
         )
+        UserSession.ChatHistories["AUEB Foodies"] = remember {
+            mutableStateListOf(
+                ChatMessage(
+                    "1",
+                    "AUEB Foodies",
+                    "Welcome to AUEB Foodies group chat!",
+                    false,
+                    "12:00 PM"
+                ),
+                ChatMessage("2", "AUEB Foodies", "New event added!", false, "12:05 PM")
+            )
+        }
+        UserSession.ChatHistories["John Smith"] = remember {
+            mutableStateListOf(
+                ChatMessage("1", "John Smith", "Hey, are you going?", false, "Yesterday")
+            )
+        }
+    }
+
+    val messages = UserSession.Messages
+    var selectedFilter by remember { mutableStateOf("All") }
+    var activeChatSender by remember { mutableStateOf<String?>(null) }
+
+    if (activeChatSender != null) {
+        val senderName = activeChatSender!!
+
+        // Fixed Explicit Type Inference here
+        val history = UserSession.ChatHistories.getOrPut(senderName) { mutableStateListOf<ChatMessage>() }
+
+        ChatDetailScreen(
+            senderName = senderName,
+            chatMessages = history,
+            onBack = { activeChatSender = null },
+            onSendMessage = { newText ->
+                val newMsgId = (history.size + 1).toString()
+                val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
+                val currentTime = sdf.format(Date())
+
+                history.add(ChatMessage(newMsgId, "Me", newText, true, currentTime))
+
+                val index = messages.indexOfFirst { it.sender == senderName }
+                if (index != -1) {
+                    messages[index] = messages[index].copy(preview = newText, isUnread = false)
+                }
+            }
+        )
+    } else {
+        val filteredMessages = when (selectedFilter) {
+            "AUEB Foodies" -> messages.filter { it.sender == "AUEB Foodies" }
+            "Unread Messages" -> messages.filter { it.isUnread }
+            else -> messages
+        }
+
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)) {
+            Card(modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor)) {
+                Text(text = "${messages.count { it.isUnread }} New Messages", modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp), textAlign = TextAlign.Center, color = BrandDarkBlue, fontWeight = FontWeight.Bold)
+            }
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                items(filteredMessages) { msg ->
+                    InboxItem(
+                        title = msg.sender,
+                        subtitle = msg.preview,
+                        alert = msg.isUnread,
+                        onClick = {
+                            val index = messages.indexOfFirst { it.id == msg.id }
+                            if (index != -1) {
+                                messages[index] = messages[index].copy(isUnread = false)
+                            }
+                            activeChatSender = msg.sender
+                        }
+                    )
+                }
+            }
+
+            // Pass specific search tabs as extra options, keeping "All" and groups up front
+            HorizontalFilterRow(
+                selectedFilter = selectedFilter,
+                onFilterSelected = { selectedFilter = it },
+                extraOptions = listOf("Events", "Groups")
+            )
+        }
     }
 }
 
 @Composable
-fun CalendarScreen() {
-    val todaysEvents = UserSession.Events
+fun ChatDetailScreen(senderName: String, chatMessages: List<ChatMessage>, onBack: () -> Unit, onSendMessage: (String) -> Unit) {
+    var typedText by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Today", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Text("${todaysEvents.size} Activities", fontSize = 14.sp, color = Color.Gray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Spacer(modifier = Modifier.height(12.dp))
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .background(AppBackgroundColor)) {
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .background(CardSurfaceColor)
+            .padding(horizontal = 8.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("< Back", color = BrandOrange, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = senderName, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = BrandDarkBlue)
+        }
 
-        Box(modifier = Modifier.fillMaxSize().background(CardSurfaceColor, RoundedCornerShape(12.dp)).padding(12.dp)) {
-            // Background Grid
-            Column {
-                listOf("12 am", "1 pm", "2 pm", "3 pm", "4 pm", "5 pm", "6 pm", "7 pm", "8 pm", "9 pm").forEach { timeLabel ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(40.dp)) {
-                        Text(timeLabel, fontSize = 12.sp, color = BrandDarkBlue, modifier = Modifier.width(45.dp))
-                        Spacer(modifier = Modifier.height(1.dp).weight(1f).background(Color.LightGray))
+        LazyColumn(modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(chatMessages) { chatMsg ->
+                val isMe = chatMsg.isFromMe
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = if (isMe) Alignment.CenterEnd else Alignment.CenterStart) {
+                    Column(horizontalAlignment = if (isMe) Alignment.End else Alignment.Start) {
+                        Surface(
+                            color = if (isMe) BrandDarkBlue else CardSurfaceColor,
+                            shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = if (isMe) 12.dp else 0.dp, bottomEnd = if (isMe) 0.dp else 12.dp),
+                            modifier = Modifier.widthIn(max = 280.dp)
+                        ) {
+                            Text(text = chatMsg.text, color = if (isMe) Color.White else Color.Black, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), fontSize = 15.sp)
+                        }
+                        Text(text = chatMsg.timestamp, fontSize = 10.sp, color = Color.Gray, modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp))
                     }
                 }
             }
+        }
 
-            // Map the events onto the grid
-            todaysEvents.forEach { event ->
-                // Simple math: (hour - startHour) * rowHeight.
-                // Adjust '190.dp' to match your grid starting offset
-                Surface(
-                    color = BrandYellowAccent, shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.padding(start = 55.dp, top = 190.dp).fillMaxWidth().height(60.dp)
-                ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        Text(event.title, fontWeight = FontWeight.Bold, color = BrandDarkBlue, fontSize = 12.sp)
-                        Text(event.groupId, color = Color.DarkGray, fontSize = 10.sp)
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .background(CardSurfaceColor)
+            .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(value = typedText, onValueChange = { typedText = it }, placeholder = { Text("Type a message...") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp), colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent, unfocusedBorderColor = Color.LightGray))
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    if (typedText.isNotBlank()) {
+                        onSendMessage(typedText)
+                        typedText = ""
                     }
-                }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = BrandGreenAccent),
+                shape = RoundedCornerShape(24.dp)
+            ) { Text("Send", color = Color.White, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+@Composable
+fun InboxItem(title: String, subtitle: String, alert: Boolean = false, onClick: () -> Unit = {}) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CardSurfaceColor, RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            Text(title, fontWeight = FontWeight.Bold, color = BrandDarkBlue)
+            Text(subtitle, fontSize = 12.sp, color = Color.Gray, maxLines = 1)
+        }
+        if (alert) {
+            Box(modifier = Modifier
+                .size(18.dp)
+                .background(BrandYellowAccent, CircleShape), contentAlignment = Alignment.Center) {
+                Text(text = "1", fontSize = 11.sp, color = BrandDarkBlue, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
         }
     }
@@ -739,60 +1006,165 @@ fun CalendarScreen() {
 
 @Composable
 fun ProfileScreen() {
-    LazyColumn(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var isEditing by remember { mutableStateOf(false) }
+
+    // Local edit states initialized with session values or fallbacks
+    var editUsername by remember { mutableStateOf(UserSession.username.ifBlank { "John Velentzas" }) }
+    var editUniversity by remember { mutableStateOf(UserSession.university.ifBlank { "AUEB" }) }
+    var editCourse by remember { mutableStateOf(UserSession.course.ifBlank { "Informatics" }) }
+    var editYear by remember { mutableStateOf(UserSession.year.ifBlank { "5" }) }
+    var editBirthday by remember { mutableStateOf(UserSession.birthday.ifBlank { "01/01/2000" }) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // --- 1. PROFILE HEADER SECTION (WITH EDIT TOGGLE) ---
         item {
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .background(CardSurfaceColor, RoundedCornerShape(12.dp))
-                .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier
-                    .size(45.dp)
-                    .background(BrandDarkBlue, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(painter = painterResource(id = R.drawable.ic_profile), contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(CardSurfaceColor, RoundedCornerShape(12.dp))
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Box(modifier = Modifier
+                        .size(50.dp)
+                        .background(BrandDarkBlue, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        if (isEditing) {
+                            OutlinedTextField(
+                                value = editUsername,
+                                onValueChange = { editUsername = it },
+                                label = { Text("Username", fontSize = 11.sp) },
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandGreenAccent)
+                            )
+                        } else {
+                            Text(text = editUsername, fontWeight = FontWeight.Bold, color = BrandDarkBlue, fontSize = 18.sp)
+                            Text("University Student", color = Color.Gray, fontSize = 13.sp)
+                        }
+                    }
                 }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text("John Velentzas", fontWeight = FontWeight.Bold, color = BrandDarkBlue)
-                    Text("john_vele", color = Color.Gray, fontSize = 13.sp)
+
+                Button(
+                    onClick = {
+                        if (isEditing) {
+                            // Committing edits back into global UserSession
+                            UserSession.username = editUsername
+                            UserSession.university = editUniversity
+                            UserSession.course = editCourse
+                            UserSession.year = editYear
+                            UserSession.birthday = editBirthday
+                        }
+                        isEditing = !isEditing
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isEditing) BrandGreenAccent else BrandOrange),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(if (isEditing) "Save" else "Edit", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
+
+        // --- 2. ACADEMIC & PERSONAL INFO ---
         item {
             Column(modifier = Modifier
                 .fillMaxWidth()
                 .background(CardSurfaceColor, RoundedCornerShape(12.dp))
                 .padding(16.dp)) {
-                Text("University info", fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.padding(bottom = 6.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("University", color = Color.Gray); Text("AUEB") }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Course", color = Color.Gray); Text("Informatics") }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Year", color = Color.Gray); Text("5") }
-            }
-        }
-        item {
-            Column(modifier = Modifier
-                .fillMaxWidth()
-                .background(CardSurfaceColor, RoundedCornerShape(12.dp))
-                .padding(16.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Chronological"); Switch(checked = true, onCheckedChange = {}) }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("Hide private events"); Switch(checked = false, onCheckedChange = {}) }
-            }
-        }
-        item {
-            Column(modifier = Modifier
-                .fillMaxWidth()
-                .background(CardSurfaceColor, RoundedCornerShape(12.dp))
-                .padding(16.dp)) {
-                Text("favourites", fontWeight = FontWeight.Bold, color = BrandDarkBlue)
-                listOf("AUEB Foodies", "Group 2", "Group 3").forEach { fav ->
-                    Row(modifier = Modifier
+                Text("University Info", fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.padding(bottom = 8.dp))
+
+                if (isEditing) {
+                    OutlinedTextField(value = editUniversity, onValueChange = { editUniversity = it }, label = { Text("University") }, modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(fav, color = BrandDarkBlue)
-                        Box(modifier = Modifier
-                            .size(12.dp)
-                            .background(BrandDarkBlue, CircleShape))
+                        .padding(bottom = 6.dp))
+                    OutlinedTextField(value = editCourse, onValueChange = { editCourse = it }, label = { Text("Course") }, modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp))
+                    OutlinedTextField(value = editYear, onValueChange = { editYear = it }, label = { Text("Year") }, modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp))
+                    OutlinedTextField(value = editBirthday, onValueChange = { editBirthday = it }, label = { Text("Birthday") }, modifier = Modifier.fillMaxWidth())
+                } else {
+                    ProfileInfoRow(label = "University", value = editUniversity)
+                    ProfileInfoRow(label = "Course", value = editCourse)
+                    ProfileInfoRow(label = "Year", value = editYear)
+                    ProfileInfoRow(label = "Birthday", value = editBirthday)
+                }
+            }
+        }
+
+        // --- 3. MANAGING INTERESTS ---
+        item {
+            Column(modifier = Modifier
+                .fillMaxWidth()
+                .background(CardSurfaceColor, RoundedCornerShape(12.dp))
+                .padding(16.dp)) {
+                Text("Your Interests (${UserSession.Interests.size})", fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.padding(bottom = 8.dp))
+                if (UserSession.Interests.isEmpty()) {
+                    Text("No interests added yet. Head to setup to select tags.", color = Color.Gray, fontSize = 13.sp)
+                } else {
+                    CustomFlowRow(modifier = Modifier.fillMaxWidth(), horizontalSpacing = 6.dp, verticalSpacing = 6.dp) {
+                        UserSession.Interests.forEach { interest ->
+                            Surface(
+                                color = BrandOrange.copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.clickable(enabled = isEditing) {
+                                    UserSession.Interests.remove(interest)
+                                }
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                                    Text(text = interest, fontSize = 12.sp, color = BrandDarkBlue)
+                                    if (isEditing) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("✕", color = BrandCoral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- 4. MANAGING ACTIVE GROUPS (LEAVE OPTION) ---
+        item {
+            Column(modifier = Modifier
+                .fillMaxWidth()
+                .background(CardSurfaceColor, RoundedCornerShape(12.dp))
+                .padding(16.dp)) {
+                Text("Your Groups (${UserSession.Groups.size})", fontWeight = FontWeight.Bold, color = BrandDarkBlue, modifier = Modifier.padding(bottom = 8.dp))
+                if (UserSession.Groups.isEmpty()) {
+                    Text("You haven't joined any groups yet.", color = Color.Gray, fontSize = 13.sp)
+                } else {
+                    UserSession.Groups.forEach { group ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("• ${group.name}", color = BrandDarkBlue, fontSize = 14.sp)
+                            if (isEditing) {
+                                Text(
+                                    text = "Leave",
+                                    color = BrandCoral,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clickable { UserSession.Groups.remove(group) }
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -800,73 +1172,134 @@ fun ProfileScreen() {
     }
 }
 
-// --- 5. ATOM UI COMPONENTS ---
+// Simple internal component to safely render clean labeled metadata rows
 @Composable
-fun PrimaryEventCard(event: Event, isJoined: Boolean, onJoin: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = CardSurfaceColor), shape = RoundedCornerShape(12.dp)) {
+fun ProfileInfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = Color.Gray, fontSize = 14.sp)
+        Text(value, color = BrandDarkBlue, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+// --- ATOM UI COMPONENTS ---
+@Composable
+fun PrimaryEventCard(
+    event: Event,
+    isJoined: Boolean,
+    isRecommended: Boolean,
+    onJoinClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = CardSurfaceColor),
+        shape = RoundedCornerShape(12.dp)
+    ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text(event.title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = BrandDarkBlue)
-            Text(event.description, fontSize = 13.sp, color = Color.Gray, modifier = Modifier.padding(vertical = 4.dp))
-            // Display formatted date and time
-            Text(formatEventDateTime(event.date, event.time), fontSize = 13.sp, color = BrandDarkBlue)
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Surface(
-                color = if (isJoined) Color.Gray else BrandGreenAccent,
-                shape = RoundedCornerShape(6.dp),
-                modifier = Modifier.fillMaxWidth().clickable { onJoin() }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (isJoined) "Joined" else "Join",
-                    modifier = Modifier.padding(8.dp),
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    color = BrandDarkBlue
-                )
+                Text(event.title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = BrandDarkBlue)
+
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Εμφάνιση του Recommended Tag αν ο χρήστης δεν ανήκει στο Group
+                    if (isRecommended) {
+                        Surface(color = BrandYellowAccent.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text("Recommended", color = BrandYellowAccent, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Surface(color = BrandOrange.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                        Text(event.groupId, color = BrandOrange, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontWeight = FontWeight.Bold)
+                    }
+                }
             }
-        }
-    }
-}
-@Composable
-fun InboxItem(title: String, subtitle: String, alert: Boolean = false) {
-    Row(modifier = Modifier
-        .fillMaxWidth()
-        .background(CardSurfaceColor, RoundedCornerShape(12.dp))
-        .padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Column {
-            Text(title, fontWeight = FontWeight.Bold, color = BrandDarkBlue)
-            Text(subtitle, fontSize = 12.sp, color = Color.Gray)
-        }
-        if (alert) {
-            Box(modifier = Modifier
-                .size(18.dp)
-                .background(BrandYellowAccent, CircleShape), contentAlignment = Alignment.Center) {
-                Text("1", fontSize = 10.sp, color = BrandDarkBlue, fontWeight = FontWeight.Bold)
+
+            Text(event.description, fontSize = 13.sp, color = Color.Gray, modifier = Modifier.padding(vertical = 4.dp))
+
+            // Κάτω μπάρα με την ημερομηνία και το κουμπί Join
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(formatEventDateTime(event.date, event.time), fontSize = 13.sp, color = BrandDarkBlue)
+
+                Button(
+                    onClick = onJoinClick,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isJoined) BrandGreenAccent else BrandDarkBlue
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Text(
+                        text = if (isJoined) "Joined" else "Join",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun HorizontalFilterRow(items: List<String>, selectedFilter: String, onFilterSelected: (String) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        items(items) { filterText ->
+fun HorizontalFilterRow(
+    selectedFilter: String,
+    onFilterSelected: (String) -> Unit,
+    extraOptions: List<String> = emptyList()
+) {
+    // Dynamically builds the filter list: "All" first, then joined groups, then any screen-specific options
+    val filterItems = remember(UserSession.Groups.size, extraOptions) {
+        val groupNames = UserSession.Groups.map { it.name }
+        (listOf("All") + groupNames + extraOptions).distinct()
+    }
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+    ) {
+        items(filterItems) { filterText ->
             val isSelected = filterText == selectedFilter
             Surface(
                 color = if (isSelected) BrandGreenAccent else Color(0xFFE5E5E9),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.clickable { onFilterSelected(filterText) }
             ) {
-                Text(filterText, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), fontSize = 12.sp, color = BrandDarkBlue, fontWeight = FontWeight.Medium)
+                Text(
+                    text = filterText,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    fontSize = 12.sp,
+                    color = BrandDarkBlue,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 }
+
 fun formatEventDateTime(date: Date, time: LocalTime): String {
-    val dateFormatter = SimpleDateFormat("EEE", Locale.getDefault()) // e.g., "Sat"
+    val dateFormatter = SimpleDateFormat("EEE", Locale.getDefault())
     return "${dateFormatter.format(date)} • ${time.hour}:${time.minute.toString().padStart(2, '0')}"
 }
-// This object lives as long as your app is running
+
+data class Message(val id: String, val sender: String, val preview: String, var isUnread: Boolean)
+
+data class ChatMessage(val id: String, val sender: String, val text: String, val isFromMe: Boolean, val timestamp: String)
+
+// Global Reactive Shared State
 object UserSession {
     var username = ""
     var password = ""
@@ -878,21 +1311,10 @@ object UserSession {
     val Friends = mutableStateListOf<String>()
     val Groups = mutableStateListOf<Group>()
     val Events = mutableStateListOf<Event>()
-
+    val Messages = mutableStateListOf<Message>()
+    val ChatHistories = mutableMapOf<String, SnapshotStateList<ChatMessage>>()
 }
 
-data class Event(
-    val id: String,
-    val title: String,
-    val description: String,
-    val groupId: String, // Links to the group
-    val date: Date,
-    val time: LocalTime
-)
+data class Event(val id: String, val title: String, val description: String, val groupId: String, val date: Date, val time: LocalTime)
 
-data class Group(
-    val id: String,
-    val name: String,
-    val memberIds: List<String>,
-    val description: String
-)
+data class Group(val id: String, val name: String, val memberIds: List<String>, val description: String)
